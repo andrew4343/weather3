@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Villages Live Weather</title>
+<style>
+  body {
+    margin: 0;
+    background: rgba(0,0,0,0);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .box {
+    padding: 30px 45px;
+    text-align: center;
+    border-radius: 25px;
+    background: linear-gradient(135deg, #22c1c3, #fdbb2d);
+    color: white;
+    box-shadow: 0 0 25px rgba(0,0,0,0.4);
+  }
+
+  .temp {
+    font-size: 85px;
+    font-weight: 900;
+    text-shadow: 0 0 8px rgba(0,0,0,0.6);
+  }
+
+  .loc {
+    font-size: 38px;
+    font-weight: 700;
+    margin-top: 10px;
+    text-shadow: 0 0 6px rgba(0,0,0,0.6);
+  }
+
+  .desc {
+    font-size: 32px;
+    margin-top: 6px;
+    font-weight: 600;
+    text-shadow: 0 0 6px rgba(0,0,0,0.6);
+  }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div id="temp" class="temp">--°</div>
+  <div class="loc">The Villages, FL</div>
+  <div id="desc" class="desc">Loading...</div>
+</div>
+
+<script>
+async function loadWeather() {
+  try {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=28.927&longitude=-81.972&current_weather=true";
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const weather = data.current_weather;
+    const temp = Math.round(weather.temperature);
+    const code = weather.weathercode;
+
+    const map = {
+      0: "Clear ☀️",
+      1: "Mostly Clear 🌤️",
+      2: "Partly Cloudy ⛅",
+      3: "Cloudy ☁️",
+      45: "Fog 🌫️",
+      48: "Dense Fog 🌁",
+      51: "Light Drizzle 🌦️",
+      53: "Drizzle 🌦️",
+      55: "Heavy Drizzle 🌧️",
+      61: "Light Rain 🌧️",
+      63: "Rain 🌧️",
+      65: "Heavy Rain ⛈️",
+      80: "Showers 🌦️",
+      95: "Thunderstorm ⛈️"
+    };
+
+    document.getElementById("temp").innerHTML = temp + "°";
+    document.getElementById("desc").innerHTML = map[code] || "Weather";
+  } catch (err) {
+    document.getElementById("desc").innerHTML = "Error Loading Weather";
+  }
+}
+
+loadWeather();
+setInterval(loadWeather, 600000);
+</script>
+
+</body>
+</html>
